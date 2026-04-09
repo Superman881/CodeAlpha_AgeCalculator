@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simplysmile Age Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .gradient { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); }
+    </style>
+</head>
+<body class="gradient min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-8 text-center">
+            <h1 class="text-4xl font-bold">Simplysmile</h1>
+            <p class="mt-2 opacity-90">Age Calculator</p>
+        </div>
+
+        <div class="p-8">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
+            <input type="date" id="dob" class="w-full px-5 py-4 border border-gray-300 rounded-2xl focus:outline-none focus:border-indigo-500 text-lg">
+
+            <button onclick="calculateAge()" 
+                    class="w-full mt-6 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-4 rounded-2xl text-xl transition">
+                Calculate My Age
+            </button>
+
+            <div id="result" class="hidden mt-8">
+                <div class="text-center">
+                    <p class="text-gray-500 text-sm">Your exact age is</p>
+                    <div id="ageDisplay" class="text-5xl font-bold text-gray-800 mt-1"></div>
+                    <div id="exactAge" class="text-indigo-600 font-medium mt-1"></div>
+                </div>
+
+                <div class="mt-8">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="font-medium">Life Progress</span>
+                        <span id="progressPercent" class="font-bold text-indigo-600"></span>
+                    </div>
+                    <div class="h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-3 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"></div>
+                    </div>
+                    <p id="lifeText" class="text-xs text-gray-500 mt-1 text-center"></p>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-2xl text-center">
+                        <p class="text-xs text-gray-500">Next Birthday In</p>
+                        <p id="birthdayCountdown" class="text-2xl font-bold text-purple-600"></p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-2xl text-center">
+                        <p class="text-xs text-gray-500">Zodiac Sign</p>
+                        <p id="zodiac" class="text-2xl font-bold"></p>
+                        <p id="zodiacFact" class="text-xs text-gray-500 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            if (!dobInput) {
+                alert("Please select your date of birth!");
+                return;
+            }
+
+            const birthDate = new Date(dobInput);
+            const now = new Date();
+            const resultDiv = document.getElementById('result');
+
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let months = now.getMonth() - birthDate.getMonth();
+            let days = now.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const diff = now - birthDate;
+            const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+            const minutes = Math.floor((diff % (1000*60*60)) / (1000*60));
+            const seconds = Math.floor((diff % (1000*60)) / 1000);
+
+            document.getElementById('ageDisplay').innerHTML = `${years} Years, ${months} Months, ${days} Days`;
+            document.getElementById('exactAge').innerHTML = `${hours} Hours • ${minutes} Minutes • ${seconds} Seconds`;
+
+            // Life Progress
+            const totalLifeMs = 78 * 365.25 * 24 * 60 * 60 * 1000;
+            const livedMs = diff;
+            const progress = Math.min((livedMs / totalLifeMs) * 100, 100);
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressPercent').textContent = `${progress.toFixed(1)}%`;
+            document.getElementById('lifeText').textContent = `${(78 - years)} years remaining on average`;
+
+            // Next Birthday
+            const nextBirthday = new Date(birthDate);
+            nextBirthday.setFullYear(now.getFullYear());
+            if (nextBirthday < now) nextBirthday.setFullYear(now.getFullYear() + 1);
+            const daysToBirthday = Math.ceil((nextBirthday - now) / (1000*60*60*24));
+            document.getElementById('birthdayCountdown').textContent = `${daysToBirthday} days`;
+
+            // Zodiac
+            const zodiacSigns = [
+                {sign: "♑ Capricorn", fact: "Ambitious and disciplined"},
+                {sign: "♒ Aquarius", fact: "Innovative and independent"},
+                {sign: "♓ Pisces", fact: "Compassionate and artistic"},
+                {sign: "♈ Aries", fact: "Bold and energetic"},
+                {sign: "♉ Taurus", fact: "Reliable and patient"},
+                {sign: "♊ Gemini", fact: "Curious and adaptable"},
+                {sign: "♋ Cancer", fact: "Protective and intuitive"},
+                {sign: "♌ Leo", fact: "Charismatic and confident"},
+                {sign: "♍ Virgo", fact: "Analytical and hardworking"},
+                {sign: "♎ Libra", fact: "Diplomatic and fair-minded"},
+                {sign: "♏ Scorpio", fact: "Passionate and resourceful"},
+                {sign: "♐ Sagittarius", fact: "Adventurous and optimistic"}
+            ];
+
+            const month = birthDate.getMonth() + 1;
+            const day = birthDate.getDate();
+            let zodiac = zodiacSigns[11];
+
+            if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) zodiac = zodiacSigns[0];
+            else if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) zodiac = zodiacSigns[1];
+            else if ((month === 2 && day >= 19) || (month === 3 && day <= 20)) zodiac = zodiacSigns[2];
+            else if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) zodiac = zodiacSigns[3];
+            else if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) zodiac = zodiacSigns[4];
+            else if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) zodiac = zodiacSigns[5];
+            else if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) zodiac = zodiacSigns[6];
+            else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) zodiac = zodiacSigns[7];
+            else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) zodiac = zodiacSigns[8];
+            else if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) zodiac = zodiacSigns[9];
+            else if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) zodiac = zodiacSigns[10];
+            else if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) zodiac = zodiacSigns[11];
+
+            document.getElementById('zodiac').textContent = zodiac.sign;
+            document.getElementById('zodiacFact').textContent = zodiac.fact;
+
+            resultDiv.classList.remove('hidden');
+            resultDiv.style.display = "block";
+        }
+
+        setInterval(() => {
+            if (document.getElementById('result').style.display === "block") {
+                calculateAge();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
